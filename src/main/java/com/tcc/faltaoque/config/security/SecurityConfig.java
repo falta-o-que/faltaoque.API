@@ -37,17 +37,12 @@ public class SecurityConfig {
 					"/v3/api-docs/**",
 					"/auth/*").permitAll()
 				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
-				.requestMatchers(HttpMethod.GET, "/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
 				.requestMatchers("/purchases/**", "/products/**").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.GET,
 					"/pantries",
 					"/pantries-invites",
 					"/products",
-					"/purchases",
-					"/grocery-lists", "/grocery-lists/{id}").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.POST, "/grocery-lists").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
+					"/purchases").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
 			.httpBasic(Customizer.withDefaults());
@@ -63,4 +58,5 @@ public class SecurityConfig {
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
 		return config.getAuthenticationManager();
 	}
+
 }
