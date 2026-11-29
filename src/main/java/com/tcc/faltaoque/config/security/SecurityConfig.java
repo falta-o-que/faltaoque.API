@@ -39,7 +39,6 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET,
 					"/pantries",
 					"/pantries-invites",
-					"/locations",
 					"/products",
 					"/purchases",
 					"/grocery-lists", "/grocery-lists/{id}").hasRole("ADMIN")
