@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +34,7 @@ public class GroceryListController {
 	private final GroceryListService groceryListService;
 
 	@Operation(summary = "Listar todas as listas de compras")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping
 	public ResponseEntity<List<GroceryListResponse>> listAllGroceryLists() {
 		return ResponseEntity
@@ -41,6 +43,7 @@ public class GroceryListController {
 	}
 
 	@Operation(summary = "Buscar uma lista de compras por id")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<GroceryListResponse> findGroceryListById(@PathVariable String id) {
 		return ResponseEntity
@@ -49,6 +52,7 @@ public class GroceryListController {
 	}
 
 	@Operation(summary = "Criar uma nova lista de compras para o usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PostMapping
 	public ResponseEntity<GroceryListResponse> createGroceryList(Authentication authentication,
 	@RequestBody @Valid GroceryListRequest groceryListRequest) {
@@ -60,6 +64,7 @@ public class GroceryListController {
 	}
 
 	@Operation(summary = "Atualizar uma lista de compras do usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PutMapping("/{id}")
 	public ResponseEntity<GroceryListResponse> updateGroceryList(Authentication authentication,
 	@PathVariable String id, @RequestBody @Valid GroceryListRequest groceryListRequest) {
@@ -72,6 +77,7 @@ public class GroceryListController {
 	}
 
 	@Operation(summary = "Deletar uma lista de compras do usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteGroceryList(Authentication authentication,
 	@PathVariable String id) {

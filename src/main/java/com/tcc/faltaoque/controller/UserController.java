@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +34,7 @@ public class UserController {
 	private final UserService userService;
 
 	@Operation(summary = "Listar todos os usuários cadastrados")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping
 	public ResponseEntity<List<UserResponse>> listAllUsers() {
 		return ResponseEntity
@@ -41,6 +43,7 @@ public class UserController {
 	}
 
 	@Operation(summary = "Buscar um usuário por id")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<UserResponse> findUserById(@PathVariable String id) {
 		return ResponseEntity
@@ -48,7 +51,17 @@ public class UserController {
 			.body(userService.findUserById(id));
 	}
 
+	@Operation(summary = "Listar as informações do usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	@GetMapping("/me")
+	public ResponseEntity<UserResponse> listCurrentUserInfo(Authentication authentication) {
+		return ResponseEntity
+			.status(HttpStatus.OK)
+			.body(userService.listCurrentUserInfo(authentication.getName()));
+	}
+
 	@Operation(summary = "Listar todas as despensas do usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping("/pantries")
 	public ResponseEntity<List<PantryResponse>> listAllPantriesByUser(
 	Authentication authentication) {
@@ -58,6 +71,7 @@ public class UserController {
 	}
 
 	@Operation(summary = "Atualizar as informações do usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PutMapping
 	public ResponseEntity<UserResponse> updateUser(Authentication authentication,
 	@RequestBody @Valid UserRequest userRequest) {
@@ -67,6 +81,7 @@ public class UserController {
 	}
 
 	@Operation(summary = "Deletar o usuário autenticado")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@DeleteMapping
 	public ResponseEntity<Void> deleteUser(Authentication authentication) {
 		userService.deleteUser(authentication.getName());
