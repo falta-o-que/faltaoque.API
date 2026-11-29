@@ -46,9 +46,6 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/grocery-lists").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.PUT, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.DELETE, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.POST, "/colors").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/colors/*").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/colors/*").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
 			.httpBasic(Customizer.withDefaults());
