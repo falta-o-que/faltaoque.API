@@ -33,6 +33,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
 				.requestMatchers(HttpMethod.POST, "/auth/*").permitAll()
 				.requestMatchers(HttpMethod.GET,
+					"/users/me",
 					"/users/pantries",
 					"/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.PUT, "/users").hasAnyRole("USER", "ADMIN")

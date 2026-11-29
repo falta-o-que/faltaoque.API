@@ -48,6 +48,14 @@ public class UserController {
 			.body(userService.findUserById(id));
 	}
 
+	@Operation(summary = "Listar as informações do usuário autenticado")
+	@GetMapping("/me")
+	public ResponseEntity<UserResponse> listCurrentUserInfo(Authentication authentication) {
+		return ResponseEntity
+			.status(HttpStatus.OK)
+			.body(userService.listCurrentUserInfo(authentication.getName()));
+	}
+
 	@Operation(summary = "Listar todas as despensas do usuário autenticado")
 	@GetMapping("/pantries")
 	public ResponseEntity<List<PantryResponse>> listAllPantriesByUser(
