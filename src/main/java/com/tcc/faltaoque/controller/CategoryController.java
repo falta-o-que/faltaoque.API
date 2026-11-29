@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -32,6 +33,7 @@ public class CategoryController {
 	private final CategoryService categoryService;
 
 	@Operation(summary = "Listar todas as categorias")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping
 	public ResponseEntity<List<CategoryResponse>> listAllCategories() {
 		return ResponseEntity
@@ -40,6 +42,7 @@ public class CategoryController {
 	}
 
 	@Operation(summary = "Buscar uma categoria por id")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<CategoryResponse> findCategoryById(@PathVariable int id) {
 		return ResponseEntity
@@ -48,6 +51,7 @@ public class CategoryController {
 	}
 
 	@Operation(summary = "Criar uma nova categoria")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	public ResponseEntity<CategoryResponse> createCategory(
 	@RequestBody @Valid CategoryRequest categoryRequest) {
@@ -57,6 +61,7 @@ public class CategoryController {
 	}
 
 	@Operation(summary = "Atualizar uma categoria")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public ResponseEntity<CategoryResponse> updateCategory(
 	@PathVariable int id, @RequestBody @Valid CategoryRequest categoryRequest) {
@@ -66,6 +71,7 @@ public class CategoryController {
 	}
 
 	@Operation(summary = "Deletar uma categoria")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteCategory(@PathVariable int id) {
 		categoryService.deleteCategory(id);
