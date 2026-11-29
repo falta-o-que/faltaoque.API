@@ -31,8 +31,11 @@ public class SecurityConfig {
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/swagger-ui.html", "/swagger-ui/**","/v3/api-docs/**").permitAll()
-				.requestMatchers("/auth/*").permitAll()
+				.requestMatchers(
+					"/swagger-ui.html",
+					"/swagger-ui/**",
+					"/v3/api-docs/**",
+					"/auth/*").permitAll()
 				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
 				.requestMatchers(HttpMethod.GET, "/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
 				.requestMatchers("/purchases/**", "/products/**").hasAnyRole("USER", "ADMIN")
