@@ -2,6 +2,7 @@ package com.tcc.faltaoque.config.security;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -30,17 +32,11 @@ public class SecurityConfig {
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/swagger-ui.html", "/swagger-ui/**","/v3/api-docs/**").permitAll()
-				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
 				.requestMatchers("/auth/*").permitAll()
-				.requestMatchers(HttpMethod.GET,
-					"/users/me",
-					"/users/pantries",
-					"/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/users").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/users").hasAnyRole("USER", "ADMIN")
+				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
+				.requestMatchers(HttpMethod.GET, "/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
 				.requestMatchers("/purchases/**", "/products/**").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.GET,
-					"/users", "/users/{id}",
 					"/pantries",
 					"/pantries-invites",
 					"/locations",
@@ -71,5 +67,4 @@ public class SecurityConfig {
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
 		return config.getAuthenticationManager();
 	}
-
 }
