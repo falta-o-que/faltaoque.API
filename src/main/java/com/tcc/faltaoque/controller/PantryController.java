@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.util.List;
 
@@ -46,6 +47,7 @@ public class PantryController {
     }
 
     @Operation(summary = "Listar todas as listas de compras de uma despensa do usuário autenticado")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}/grocery-lists")
     public ResponseEntity<List<GroceryListResponse>> listAllGroceryListsByPantry(
     Authentication authentication, @PathVariable String id) {
