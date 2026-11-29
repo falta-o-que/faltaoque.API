@@ -39,6 +39,13 @@ public class UserService {
 		return UserMapper.toResponse(user, user.getAvatar());
 	}
 
+	public UserResponse listCurrentUserInfo(String userEmail) {
+		User user = userRepository.findByEmail(userEmail)
+			.orElseThrow(() -> new InvalidCredentialsException());
+
+		return UserMapper.toResponse(user, user.getAvatar());
+	}
+
 	public List<PantryResponse> listAllPantriesByUser(String userEmail) {
 		User user = userRepository.findByEmail(userEmail)
 			.orElseThrow(() -> new InvalidCredentialsException());

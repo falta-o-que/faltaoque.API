@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,6 +41,7 @@ public class ColorController {
 	}
 
 	@Operation(summary = "Buscar uma cor por id")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<ColorResponse> findColorById(@PathVariable int id) {
 		return ResponseEntity
@@ -48,6 +50,7 @@ public class ColorController {
 	}
 
 	@Operation(summary = "Adicionar uma cor")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping
 	public ResponseEntity<ColorResponse> addColor(
 	@RequestBody @Valid ColorRequest colorRequest) {
@@ -57,6 +60,7 @@ public class ColorController {
 	}
 
 	@Operation(summary = "Atualizar uma cor")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping("/{id}")
 	public ResponseEntity<ColorResponse> updateColor(
 	@PathVariable int id, @RequestBody @Valid ColorRequest colorRequest) {
@@ -66,6 +70,7 @@ public class ColorController {
 	}
 
 	@Operation(summary = "Deletar uma cor")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteColor(@PathVariable int id) {
 		colorService.deleteColor(id);
@@ -73,4 +78,5 @@ public class ColorController {
 			.status(HttpStatus.NO_CONTENT)
 			.build();
 	}
+
 }

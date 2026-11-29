@@ -2,6 +2,7 @@ package com.tcc.faltaoque.config.security;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -29,32 +31,18 @@ public class SecurityConfig {
 			.sessionManagement(session -> session
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/swagger-ui.html", "/swagger-ui/**","/v3/api-docs/**").permitAll()
+				.requestMatchers(
+					"/swagger-ui.html",
+					"/swagger-ui/**",
+					"/v3/api-docs/**",
+					"/auth/*").permitAll()
 				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
-				.requestMatchers(HttpMethod.POST, "/auth/*").permitAll()
-				.requestMatchers(HttpMethod.GET,
-					"/users/pantries",
-					"/pantries/{id}/grocery-lists").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/users").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/users").hasAnyRole("USER", "ADMIN")
 				.requestMatchers("/purchases/**", "/products/**").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.GET,
-					"/users", "/users/{id}",
 					"/pantries",
 					"/pantries-invites",
-					"/locations",
 					"/products",
-					"/purchases",
-					"/grocery-lists", "/grocery-lists/{id}").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.POST, "/grocery-lists").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/grocery-lists/{id}").hasAnyRole("USER", "ADMIN")
-				.requestMatchers(HttpMethod.POST, "/categories").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/categories/*").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/categories/*").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.POST, "/colors").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.PUT, "/colors/*").hasRole("ADMIN")
-				.requestMatchers(HttpMethod.DELETE, "/colors/*").hasRole("ADMIN")
+					"/purchases").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
 			.httpBasic(Customizer.withDefaults());

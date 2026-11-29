@@ -12,11 +12,12 @@ import com.tcc.faltaoque.dto.response.TokenResponse;
 import com.tcc.faltaoque.exception.ColorNotFoundException;
 import com.tcc.faltaoque.exception.ExistingEmailException;
 import com.tcc.faltaoque.exception.InvalidCredentialsException;
-import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -70,6 +71,28 @@ public class AuthService {
 			tokenClaims.getIssuedAt(),
 			tokenClaims.getExpiration(),
 			UserMapper.toResponse(user, user.getAvatar()));
+	}
+
+	public TokenResponse refresh(String header) {
+		String token = header.replace("Bearer ", "");
+		try {
+			Claims tokenClaims = tokenService.getTokenClaims(token);
+			User user = userRepository.findByEmail(tokenClaims.getSubject())
+				.orElseThrow(InvalidCredentialsException::new);
+
+			String refreshedToken = tokenService.generateToken(tokenClaims.getSubject());
+			Claims refreshedTokenClaims = tokenService.getTokenClaims(refreshedToken);
+
+			return new TokenResponse(
+				refreshedToken,
+				refreshedTokenClaims.getSubject(),
+				refreshedTokenClaims.getIssuer(),
+				refreshedTokenClaims.getIssuedAt(),
+				refreshedTokenClaims.getExpiration(),
+				UserMapper.toResponse(user, user.getAvatar()));
+		} catch (ExpiredJwtException exception) {
+			throw new RuntimeException("Token expirado!");
+		}
 	}
 
 }
