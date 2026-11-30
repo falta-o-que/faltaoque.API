@@ -8,9 +8,12 @@ import com.tcc.faltaoque.repository.GroceryListRepository;
 import com.tcc.faltaoque.repository.UserRepository;
 import com.tcc.faltaoque.repository.LocationRepository;
 import com.tcc.faltaoque.repository.PantryRepository;
+import com.tcc.faltaoque.repository.GroceryListProductRepository;
 import com.tcc.faltaoque.mapper.GroceryListMapper;
+import com.tcc.faltaoque.mapper.GroceryListProductMapper;
 import com.tcc.faltaoque.dto.request.GroceryListRequest;
 import com.tcc.faltaoque.dto.response.GroceryListResponse;
+import com.tcc.faltaoque.dto.response.GroceryListProductResponse;
 import com.tcc.faltaoque.exception.GroceryListNotFoundException;
 import com.tcc.faltaoque.exception.LocationNotFoundException;
 import com.tcc.faltaoque.exception.PantryNotFoundException;
@@ -30,6 +33,7 @@ public class GroceryListService {
 	private final UserRepository userRepository;
 	private final LocationRepository locationRepository;
 	private final PantryRepository pantryRepository;
+	private final GroceryListProductRepository groceryListProductRepository;
 
 	public List<GroceryListResponse> listAllGroceryLists() {
 		return groceryListRepository.findAll()
@@ -48,6 +52,26 @@ public class GroceryListService {
 			groceryList,
 			groceryList.getLocation(),
 			groceryList.getPantry());
+	}
+
+	public List<GroceryListProductResponse> listGroceryListProducts(
+	String userEmail, String id) {
+		User user = userRepository.findByEmail(userEmail)
+			.orElseThrow(InvalidCredentialsException::new);
+
+		GroceryList groceryList = groceryListRepository
+			.findByUserIdAndId(
+				user.getId(),
+				id)
+			.orElseThrow(() -> new GroceryListNotFoundException(id));
+
+		return groceryListProductRepository.findByUserIdAndGroceryListId(user.getId(), id)
+			.stream()
+			.map(groceryListProduct -> GroceryListProductMapper.toResponse(
+				groceryListProduct,
+				groceryListProduct.getGroceryList(),
+				groceryListProduct.getCategory()))
+			.toList();
 	}
 
 	public GroceryListResponse createGroceryList(String userEmail,
