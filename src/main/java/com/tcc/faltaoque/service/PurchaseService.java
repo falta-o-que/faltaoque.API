@@ -16,6 +16,7 @@ import com.tcc.faltaoque.repository.PantryRepository;
 import com.tcc.faltaoque.repository.PurchaseRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -53,6 +54,7 @@ public class PurchaseService {
     }
 
     //Criar nova compra
+    @Transactional
     public PurchaseResponse createPurchase(String userEmail, PurchaseRequest purchaseRequest) {
         String qrCodeId = purchaseRequest.qrCodeId();
 
@@ -74,6 +76,7 @@ public class PurchaseService {
     }
 
     //Editar compra
+    @Transactional
     public PurchaseResponse purchaseUpdate(String userEmail, String id, PurchaseRequest purchaseRequest) {
         Purchase purchase = purchaseRepository.findByUserEmailAndId(userEmail, id)
                 .orElseThrow(() -> new PurchaseNotFoundException(id));

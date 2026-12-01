@@ -11,6 +11,7 @@ import com.tcc.faltaoque.mapper.PantryProductMapper;
 import com.tcc.faltaoque.repository.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +25,7 @@ public class PantryProductService {
     private final PurchaseService purchaseService;
 
     //Adicionar produtos
+    @Transactional
     public PantryProductResponse addProduct(
             String userEmail, PantryProductRequest pantryProductRequest
     ) {
@@ -52,6 +54,7 @@ public class PantryProductService {
 
 
     //Editar produto
+    @Transactional
     public PantryProductResponse productUpdate(
             String userEmail,
             String id,
@@ -95,6 +98,7 @@ public class PantryProductService {
     }
 
     //Deletar produto
+    @Transactional
     public PantryProductDeleteResponse deletePurchaseProduct(String userEmail, String productId) {
         PantryProduct product = pantryProductRepository
                 .findByUserEmailAndProductId(userEmail, productId)
