@@ -11,7 +11,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -26,56 +28,90 @@ public class PantryProductController {
 
     private final PantryProductService pantryProductService;
 
-    @Operation(summary = "Adicionar novo produto")
+    @Operation(summary = "Adicionar novo produto à compra")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping
-    public ResponseEntity<PantryProductResponse> addProduct (@Valid @RequestBody PantryProductRequest pantryProductRequest){
+    public ResponseEntity<PantryProductResponse> addProduct (Authentication authentication, @Valid @RequestBody PantryProductRequest pantryProductRequest){
         return ResponseEntity
-                .status(HttpStatus.CREATED).body(pantryProductService.addProduct(pantryProductRequest));
+                .status(HttpStatus.CREATED)
+                .body(pantryProductService.addProduct(authentication.getName(), pantryProductRequest));
     }
 
     @Operation(summary = "Editar produto")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<PantryProductResponse> editProduct (@PathVariable String id, @Valid @RequestBody PantryProductRequest pantryProductRequest){
-        return ResponseEntity.ok(pantryProductService.productUpdate(id, pantryProductRequest));
+    public ResponseEntity<PantryProductResponse> editProduct (Authentication authentication, @PathVariable String id, @Valid @RequestBody PantryProductRequest pantryProductRequest){
+        return ResponseEntity.ok(
+                pantryProductService.productUpdate(
+                        authentication.getName(),
+                        id,
+                        pantryProductRequest
+                ));
     }
 
     @Operation(summary = "Deletar produto")
-    @DeleteMapping("{productId}")
-    public ResponseEntity<PantryProductDeleteResponse> deletePurchaseProduct(@PathVariable String productId) {
-        PantryProductDeleteResponse response =
-        pantryProductService.deletePurchaseProduct(productId);
-
-            return ResponseEntity.ok(response);
-    }
-
-
-    @Operation(summary = "Listar produtos de uma compra por categoria")
-    @GetMapping("/{purchaseId}/category/{categoryId}")
-    public ResponseEntity<List<PantryProductResponse>> listProductsByPantryAndCategory(@PathVariable String purchaseId, @PathVariable int categoryId) {
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<PantryProductDeleteResponse> deletePurchaseProduct( Authentication authentication, @PathVariable String productId) {
         return ResponseEntity.ok(
-                pantryProductService.listProductsByPurchaseAndCategory(purchaseId, categoryId)
+                pantryProductService.deletePurchaseProduct(
+                        authentication.getName(),
+                        productId
+                )
         );
     }
 
-    @Operation(summary = "Buscar produtos de uma compra por nome")
-    @GetMapping("/{purchaseId}/name")
-    public ResponseEntity<List<PantryProductResponse>> findByName(@PathVariable String purchaseId, @RequestParam String name) {
+    @Operation(summary = "Listar todos os produtos de uma compra")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @GetMapping("/purchase/{purchaseId}")
+    public ResponseEntity<List<PantryProductResponse>> listAllProducts(
+            Authentication authentication,
+            @PathVariable String purchaseId
+    ) {
         return ResponseEntity.ok(
-                pantryProductService.filterByName(purchaseId, name)
+                pantryProductService.listAllProducts(
+                        authentication.getName(),
+                        purchaseId
+                )
+        );
+    }
+
+    @Operation(summary = "Listar produtos de uma compra por categoria")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @GetMapping("/{purchaseId}/category/{categoryId}")
+    public ResponseEntity<List<PantryProductResponse>> listProductsByCategory( Authentication authentication, @PathVariable String purchaseId, @PathVariable int categoryId) {
+        return ResponseEntity.ok(
+                pantryProductService.listProductsByPurchaseAndCategory(
+                        authentication.getName(),
+                        purchaseId,
+                        categoryId
+                )
+        );
+
+    }
+
+    @Operation(summary = "Buscar produtos de uma compra por nome")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    @GetMapping("/{purchaseId}/name")
+    public ResponseEntity<List<PantryProductResponse>> findByName( Authentication authentication, @PathVariable String purchaseId, @RequestParam String name) {
+        return ResponseEntity.ok(
+                pantryProductService.filterByName(
+                        authentication.getName(),
+                        purchaseId,
+                        name
+                )
         );
     }
 
     @Operation(summary = "Buscar produto por id")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}")
-    public ResponseEntity<PantryProductResponse> findById(@PathVariable String id){
+    public ResponseEntity<PantryProductResponse> findById( Authentication authentication, @PathVariable String id){
         return ResponseEntity.ok(
-                pantryProductService.findById(id)
+                pantryProductService.findProductById(
+                        authentication.getName(),
+                        id
+                )
         );
-    }
-
-    @Operation(summary = "Listar todos os produtos")
-    @GetMapping
-    public  ResponseEntity<List<PantryProductResponse>> listOfProducts (){
-        return ResponseEntity.ok(pantryProductService.listAllProducts());
     }
 }

@@ -53,7 +53,7 @@ public class PurchaseService {
     }
 
     //Criar nova compra
-    public PurchaseResponse createPurchase(PurchaseRequest purchaseRequest) {
+    public PurchaseResponse createPurchase(String userEmail, PurchaseRequest purchaseRequest) {
         String qrCodeId = purchaseRequest.qrCodeId();
 
         if (qrCodeId != null && purchaseRepository.findByQrCodeId(qrCodeId).isPresent()) {
@@ -74,49 +74,49 @@ public class PurchaseService {
     }
 
     //Editar compra
-    public PurchaseResponse purchaseUpdate(String id, PurchaseRequest purchaseRequest) {
-      Purchase purchase = purchaseRepository.findById(id)
-              .orElseThrow(() -> new PurchaseNotFoundException(id));
+    public PurchaseResponse purchaseUpdate(String userEmail, String id, PurchaseRequest purchaseRequest) {
+        Purchase purchase = purchaseRepository.findByUserEmailAndId(userEmail, id)
+                .orElseThrow(() -> new PurchaseNotFoundException(id));
 
-      Location location = locationRepository.findById(purchaseRequest.location())
-              .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
+        Location location = locationRepository.findById(purchaseRequest.location())
+                .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
 
-      Pantry pantry = pantryRepository.findById(purchaseRequest.pantryId())
-              .orElseThrow(() -> new PantryNotFoundException(purchaseRequest.pantryId()));
+        Pantry pantry = pantryRepository.findById(purchaseRequest.pantryId())
+                .orElseThrow(() -> new PantryNotFoundException(purchaseRequest.pantryId()));
 
-      PurchaseMapper.updateEntity(purchase, purchaseRequest);
+        PurchaseMapper.updateEntity(purchase, purchaseRequest);
 
-      purchase.setLocation(location);
-      purchase.setPantry(pantry);
+        purchase.setLocation(location);
+        purchase.setPantry(pantry);
 
-      purchaseRepository.save(purchase);
+        purchaseRepository.save(purchase);
 
-      return PurchaseMapper.toResponse(purchase,location, pantry);
-
-
+        return PurchaseMapper.toResponse(purchase, location, pantry);
     }
 
     //Deletar compra
-    public void deleteById(String id) {
-        purchaseRepository.findById(id)
+    public void deleteById(String userEmail, String id) {
+        Purchase purchase = purchaseRepository.findByUserEmailAndId(userEmail, id)
                 .orElseThrow(() -> new PurchaseNotFoundException(id));
 
-        purchaseRepository.deleteById(id);
+        purchaseRepository.delete(purchase);
     }
 
     //Listar compra por id
-    public PurchaseResponse findById(String id) {
-        return purchaseRepository.findById(id).map(purchase -> PurchaseMapper.toResponse(
-                        purchase,
-                        purchase.getLocation(),
-                        purchase.getPantry()
-                ))
+    public PurchaseResponse findById(String userEmail, String id) {
+        Purchase purchase = purchaseRepository.findByUserEmailAndId(userEmail, id)
                 .orElseThrow(() -> new PurchaseNotFoundException(id));
+
+        return PurchaseMapper.toResponse(
+                purchase,
+                purchase.getLocation(),
+                purchase.getPantry()
+        );
     }
 
     //Listar todas as compras
-    public List<PurchaseResponse> listAllPurchases() {
-        return purchaseRepository.findAll()
+    public List<PurchaseResponse> listAllPurchases(String userEmail) {
+        return purchaseRepository.findAllByUserEmail(userEmail)
                 .stream()
                 .map(purchase -> PurchaseMapper.toResponse(
                         purchase,
@@ -126,8 +126,20 @@ public class PurchaseService {
                 .toList();
     }
 
-    public List<PantryProductResponse> listProductsByPurchase(String purchaseId) {
-        Purchase purchase = purchaseRepository.findById(purchaseId)
+    //Listar compras por despensa
+    public List<PurchaseResponse> listPurchasesByPantry(String userEmail, String pantryId) {
+        return purchaseRepository.findAllByUserEmailAndPantryId(userEmail, pantryId)
+                .stream()
+                .map(purchase -> PurchaseMapper.toResponse(
+                        purchase,
+                        purchase.getLocation(),
+                        purchase.getPantry()
+                ))
+                .toList();
+    }
+
+    public List<PantryProductResponse> listProductsByPurchase(String userEmail, String purchaseId) {
+        Purchase purchase = purchaseRepository.findByUserEmailAndId(userEmail, purchaseId)
                 .orElseThrow(() -> new PurchaseNotFoundException(purchaseId));
 
         return pantryProductRepository.findByPurchaseId(purchase.getId())
