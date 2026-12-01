@@ -37,12 +37,9 @@ public class SecurityConfig {
 					"/v3/api-docs/**",
 					"/auth/*").permitAll()
 				.requestMatchers(HttpMethod.GET, "/colors").permitAll()
-				.requestMatchers("/purchases/**", "/products/**").hasAnyRole("USER", "ADMIN")
 				.requestMatchers(HttpMethod.GET,
 					"/pantries",
-					"/pantries-invites",
-					"/products",
-					"/purchases").hasRole("ADMIN")
+					"/pantries-invites").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.addFilterBefore(securityFilter, UsernamePasswordAuthenticationFilter.class)
 			.httpBasic(Customizer.withDefaults());
