@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,6 +33,7 @@ public class LocationController {
 	private final LocationService locationService;
 
 	@Operation(summary = "Listar todas as localizações")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping
 	public ResponseEntity<List<LocationResponse>> listAllLocations() {
 		return ResponseEntity
@@ -40,6 +42,7 @@ public class LocationController {
 	}
 
 	@Operation(summary = "Buscar uma localização por id")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@GetMapping("/{id}")
 	public ResponseEntity<LocationResponse> findLocationById(@PathVariable String id) {
 		return ResponseEntity
@@ -48,6 +51,7 @@ public class LocationController {
 	}
 
 	@Operation(summary = "Criar uma localização")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PostMapping
 	public ResponseEntity<LocationResponse> createLocation(
 	@RequestBody @Valid LocationRequest locationRequest) {
@@ -57,6 +61,7 @@ public class LocationController {
 	}
 
 	@Operation(summary = "Atualizar uma localização")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PutMapping("/{id}")
 	public ResponseEntity<LocationResponse> updateLocation(
 	@PathVariable String id, @RequestBody @Valid LocationRequest locationRequest) {
@@ -66,6 +71,7 @@ public class LocationController {
 	}
 
 	@Operation(summary = "Deletar uma localização")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteLocation(@PathVariable String id) {
 		locationService.deleteLocation(id);
