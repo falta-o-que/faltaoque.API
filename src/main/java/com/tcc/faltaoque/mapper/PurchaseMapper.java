@@ -26,7 +26,7 @@ public class PurchaseMapper {
                 .builder()
                 .id(entity.getId())
                 .title(entity.getTitle())
-                .location(location.getId())
+                .location(location != null ? location.getId() : null)
                 .purchaseDate(entity.getPurchaseDate())
                 .totalPrice(entity.getTotalPrice())
                 .totalProducts(entity.getTotalProducts())

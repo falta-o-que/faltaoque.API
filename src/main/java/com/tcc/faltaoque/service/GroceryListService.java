@@ -8,9 +8,12 @@ import com.tcc.faltaoque.repository.GroceryListRepository;
 import com.tcc.faltaoque.repository.UserRepository;
 import com.tcc.faltaoque.repository.LocationRepository;
 import com.tcc.faltaoque.repository.PantryRepository;
+import com.tcc.faltaoque.repository.GroceryListProductRepository;
 import com.tcc.faltaoque.mapper.GroceryListMapper;
+import com.tcc.faltaoque.mapper.GroceryListProductMapper;
 import com.tcc.faltaoque.dto.request.GroceryListRequest;
 import com.tcc.faltaoque.dto.response.GroceryListResponse;
+import com.tcc.faltaoque.dto.response.GroceryListProductResponse;
 import com.tcc.faltaoque.exception.GroceryListNotFoundException;
 import com.tcc.faltaoque.exception.LocationNotFoundException;
 import com.tcc.faltaoque.exception.PantryNotFoundException;
@@ -30,6 +33,7 @@ public class GroceryListService {
 	private final UserRepository userRepository;
 	private final LocationRepository locationRepository;
 	private final PantryRepository pantryRepository;
+	private final GroceryListProductRepository groceryListProductRepository;
 
 	public List<GroceryListResponse> listAllGroceryLists() {
 		return groceryListRepository.findAll()
@@ -50,13 +54,30 @@ public class GroceryListService {
 			groceryList.getPantry());
 	}
 
+	public List<GroceryListProductResponse> listGroceryListProducts(
+	String userEmail, String id) {
+		User user = userRepository.findByEmail(userEmail)
+			.orElseThrow(InvalidCredentialsException::new);
+
+		GroceryList groceryList = groceryListRepository
+			.findByUserIdAndId(
+				user.getId(),
+				id)
+			.orElseThrow(() -> new GroceryListNotFoundException(id));
+
+		return groceryListProductRepository.findByUserIdAndGroceryListId(user.getId(), id)
+			.stream()
+			.map(groceryListProduct -> GroceryListProductMapper.toResponse(
+				groceryListProduct,
+				groceryListProduct.getGroceryList(),
+				groceryListProduct.getCategory()))
+			.toList();
+	}
+
 	public GroceryListResponse createGroceryList(String userEmail,
 	GroceryListRequest groceryListRequest) {
 		User user = userRepository.findByEmail(userEmail)
 			.orElseThrow(() -> new InvalidCredentialsException());
-
-		Location location = locationRepository.findById(groceryListRequest.location())
-			.orElseThrow(() -> new LocationNotFoundException(groceryListRequest.location()));
 
 		Pantry pantry = pantryRepository.findById(groceryListRequest.pantryId())
 			.orElseThrow(() -> new PantryNotFoundException(groceryListRequest.pantryId()));
@@ -66,13 +87,26 @@ public class GroceryListService {
 				"Você não participa desta despensa!");
 		}
 
-		GroceryList groceryList = GroceryListMapper.toEntity(groceryListRequest, location, pantry);
-		groceryListRepository.save(groceryList);
+		if (groceryListRequest.location() != null) {
+			Location location = locationRepository.findById(groceryListRequest.location())
+				.orElseThrow(() -> new LocationNotFoundException(groceryListRequest.location()));
 
-		return GroceryListMapper.toResponse(
-			groceryList,
-			groceryList.getLocation(),
-			groceryList.getPantry());
+			GroceryList groceryList = GroceryListMapper.toEntity(groceryListRequest, location, pantry);
+			groceryListRepository.save(groceryList);
+
+			return GroceryListMapper.toResponse(
+				groceryList,
+				groceryList.getLocation(),
+				groceryList.getPantry());
+		} else {
+			GroceryList groceryList = GroceryListMapper.toEntity(groceryListRequest, null, pantry);
+			groceryListRepository.save(groceryList);
+
+			return GroceryListMapper.toResponse(
+				groceryList,
+				groceryList.getLocation(),
+				groceryList.getPantry());
+		}
 	}
 
 	public GroceryListResponse updateGroceryList(String userEmail, String id,
@@ -82,9 +116,6 @@ public class GroceryListService {
 
 		GroceryList groceryList = groceryListRepository.findById(id)
 			.orElseThrow(() -> new GroceryListNotFoundException(id));
-
-		Location location = locationRepository.findById(groceryListRequest.location())
-			.orElseThrow(() -> new LocationNotFoundException(groceryListRequest.location()));
 
 		Pantry pantry = pantryRepository.findById(groceryListRequest.pantryId())
 			.orElseThrow(() -> new PantryNotFoundException(groceryListRequest.pantryId()));
@@ -99,17 +130,34 @@ public class GroceryListService {
 				"Você não participa desta lista!");
 		}
 
-		groceryList.setName(groceryListRequest.name());
-		groceryList.setDate(groceryListRequest.date());
-		groceryList.setSuggestion(groceryListRequest.suggestion());
-		groceryList.setLocation(location);
-		groceryList.setPantry(pantry);
-		groceryListRepository.save(groceryList);
+		if (groceryListRequest.location() != null) {
+			Location location = locationRepository.findById(groceryListRequest.location())
+				.orElseThrow(() -> new LocationNotFoundException(groceryListRequest.location()));
 
-		return GroceryListMapper.toResponse(
-			groceryList,
-			groceryList.getLocation(),
-			groceryList.getPantry());
+			groceryList.setName(groceryListRequest.name());
+			groceryList.setDate(groceryListRequest.date());
+			groceryList.setSuggestion(groceryListRequest.suggestion());
+			groceryList.setLocation(location);
+			groceryList.setPantry(pantry);
+			groceryListRepository.save(groceryList);
+
+			return GroceryListMapper.toResponse(
+				groceryList,
+				groceryList.getLocation(),
+				groceryList.getPantry());
+		} else {
+			groceryList.setName(groceryListRequest.name());
+			groceryList.setDate(groceryListRequest.date());
+			groceryList.setSuggestion(groceryListRequest.suggestion());
+			groceryList.setLocation(null);
+			groceryList.setPantry(pantry);
+			groceryListRepository.save(groceryList);
+
+			return GroceryListMapper.toResponse(
+				groceryList,
+				groceryList.getLocation(),
+				groceryList.getPantry());
+		}
 	}
 
 	public void deleteGroceryList(String userEmail, String id) {

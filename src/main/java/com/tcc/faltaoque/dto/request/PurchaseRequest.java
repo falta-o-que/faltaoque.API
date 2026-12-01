@@ -9,7 +9,6 @@ public record PurchaseRequest(
         @NotBlank(message = "Por favor, digite um título para a compra")
         @Size(max = 100, message = "O nome deve ter até 100 caracteres")
         String title,
-        @NotBlank(message = "A compra deve estar associada à um local")
         @Size(max = 36, message = "O UUID deve possuir 36 caracteres")
         String location,
         LocalDate purchaseDate,

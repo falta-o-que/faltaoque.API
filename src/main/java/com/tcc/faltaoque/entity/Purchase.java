@@ -50,7 +50,7 @@ public class Purchase {
     private String qrCodeId;
 
     @ManyToOne
-    @JoinColumn(name = "location_id", nullable = false)
+    @JoinColumn(name = "location_id")
     private Location location;
 
     @ManyToOne
