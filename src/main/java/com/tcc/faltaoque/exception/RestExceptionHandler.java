@@ -27,7 +27,8 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 		PantryNotFoundException.class,
 		CategoryNotFoundException.class,
 		ProductNameNotFoundException.class,
-		GroceryListNotFoundException.class})
+		GroceryListNotFoundException.class,
+		GroceryListProductNotFoundException.class})
 	@ResponseStatus(HttpStatus.NOT_FOUND)
 	private RestErrorResponse resourceNotFoundHandler(RuntimeException exception) {
 		return RestErrorResponse.builder()
