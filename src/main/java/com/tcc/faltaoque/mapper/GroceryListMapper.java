@@ -28,7 +28,7 @@ public class GroceryListMapper {
                 .name(entity.getName())
                 .suggestion(entity.getSuggestion())
                 .date(entity.getDate())
-                .location(location.getId())
+                .location(location != null ? location.getId() : null)
                 .estimatedPrice(entity.getEstimatedPrice())
                 .pantry(pantry.getId())
                 .isActive(entity.isActive())

@@ -6,6 +6,7 @@ import com.tcc.faltaoque.dto.response.PantryResponse;
 import com.tcc.faltaoque.service.PantryInviteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/pantries-invites")
 @RequiredArgsConstructor
+@Tag(
+    name = "Pantry Invite",
+    description = "Gerar, listar, buscar e excluir links de convites e entrar em despensas")
 @SecurityRequirement(name = "bearer-key")
 public class PantryInviteController {
 
