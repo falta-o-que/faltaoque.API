@@ -1,6 +1,7 @@
 package com.tcc.faltaoque.dto.request;
 
 import com.tcc.faltaoque.enums.UnitOfMeasure;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -12,7 +13,9 @@ public record PantryProductRequest(
         @NotBlank(message = "Por favor, digite um nome para o produto")
         @Size(max = 100, message = "O nome deve ter até 100 caracteres")
         String name,
+        @Min(value = 1, message = "A quantidade deve ser no mínimo 1")
         int quantity,
+        int currentQuantity,
         Double contentValue,
         UnitOfMeasure unitOfMeasure,
         BigDecimal price,
