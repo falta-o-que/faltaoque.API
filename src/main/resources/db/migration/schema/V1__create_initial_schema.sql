@@ -158,7 +158,7 @@ CREATE TABLE grocery_lists
     estimated_price DECIMAL(10, 2),
     pantry_id       VARCHAR(36)  NOT NULL,
     is_active       BOOLEAN      NOT NULL DEFAULT FALSE,
-    location_id     VARCHAR(36)  NOT NULL,
+    location_id     VARCHAR(36),
     PRIMARY KEY (id),
 
     CONSTRAINT fk_grocery_lists_locations
