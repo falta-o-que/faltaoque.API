@@ -122,7 +122,8 @@ VALUES ('Laticínios'),
        ('Padaria'),
        ('Enlatados'),
        ('Doces e Snacks'),
-       ('Higiene Pessoal');
+       ('Higiene Pessoal'),
+       ('Outros');
 
 -- LOCATIONS
 INSERT INTO locations (local_name, custom_name, cep, latitude, longitude)
