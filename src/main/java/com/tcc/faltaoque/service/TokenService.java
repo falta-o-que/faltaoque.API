@@ -22,7 +22,7 @@ public class TokenService {
 
 	Date getExpiration() {
 		Calendar calendar = Calendar.getInstance();
-		calendar.add(Calendar.HOUR, 2);
+		calendar.add(Calendar.WEEK_OF_MONTH, 1);
 
 		return calendar.getTime();
 	}

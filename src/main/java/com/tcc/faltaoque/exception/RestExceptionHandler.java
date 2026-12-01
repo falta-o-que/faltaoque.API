@@ -27,9 +27,7 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 		PantryNotFoundException.class,
 		CategoryNotFoundException.class,
 		ProductNameNotFoundException.class,
-		AlreadyExistingPurchaseException.class
-
-	})
+		GroceryListNotFoundException.class})
 	@ResponseStatus(HttpStatus.NOT_FOUND)
 	private RestErrorResponse resourceNotFoundHandler(RuntimeException exception) {
 		return RestErrorResponse.builder()
@@ -40,7 +38,9 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
 			.build();
 	}
 
-	@ExceptionHandler(ExistingEmailException.class)
+	@ExceptionHandler({
+		ExistingEmailException.class,
+		AlreadyExistingPurchaseException.class})
 	@ResponseStatus(HttpStatus.CONFLICT)
 	private RestErrorResponse existingEmailHandler(RuntimeException exception) {
 		return RestErrorResponse.builder()
