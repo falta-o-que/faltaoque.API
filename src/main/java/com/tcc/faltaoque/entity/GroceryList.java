@@ -36,7 +36,7 @@ public class GroceryList {
     private BigDecimal estimatedPrice;
 
     @ManyToOne
-    @JoinColumn(name = "location_id", nullable = false)
+    @JoinColumn(name = "location_id")
     private Location location;
 
     @ManyToOne

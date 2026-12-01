@@ -105,7 +105,7 @@ CREATE TABLE purchases
     total_products INT            NOT NULL DEFAULT 0,
     is_finished    BOOLEAN        NOT NULL DEFAULT FALSE,
     finish_date    DATE,
-    location_id    VARCHAR(36)    NOT NULL,
+    location_id    VARCHAR(36),
     qr_code_id     VARCHAR(44),
     pantry_id      VARCHAR(36)    NOT NULL,
     PRIMARY KEY (id),
@@ -158,7 +158,7 @@ CREATE TABLE grocery_lists
     estimated_price DECIMAL(10, 2),
     pantry_id       VARCHAR(36)  NOT NULL,
     is_active       BOOLEAN      NOT NULL DEFAULT FALSE,
-    location_id     VARCHAR(36)  NOT NULL,
+    location_id     VARCHAR(36),
     PRIMARY KEY (id),
 
     CONSTRAINT fk_grocery_lists_locations

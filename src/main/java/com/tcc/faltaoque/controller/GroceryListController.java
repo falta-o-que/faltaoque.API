@@ -3,6 +3,7 @@ package com.tcc.faltaoque.controller;
 import com.tcc.faltaoque.service.GroceryListService;
 import com.tcc.faltaoque.dto.request.GroceryListRequest;
 import com.tcc.faltaoque.dto.response.GroceryListResponse;
+import com.tcc.faltaoque.dto.response.GroceryListProductResponse;
 import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -51,6 +52,18 @@ public class GroceryListController {
 			.body(groceryListService.findGroceryListById(id));
 	}
 
+	@Operation(summary = "Listar todos os produtos de uma lista de compras")
+	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+	@GetMapping("/{id}/grocery-list-products")
+	public ResponseEntity<List<GroceryListProductResponse>> listGroceryListProducts(
+	Authentication authentication, String id) {
+		return ResponseEntity
+			.status(HttpStatus.OK)
+			.body(groceryListService.listGroceryListProducts(
+				authentication.getName(),
+				id));
+	}
+
 	@Operation(summary = "Criar uma nova lista de compras para o usuário autenticado")
 	@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 	@PostMapping
@@ -86,5 +99,4 @@ public class GroceryListController {
 			.status(HttpStatus.NO_CONTENT)
 			.build();
 	}
-
 }
