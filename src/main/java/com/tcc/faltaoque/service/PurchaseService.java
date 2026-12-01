@@ -60,40 +60,57 @@ public class PurchaseService {
             throw new AlreadyExistingPurchaseException(qrCodeId);
         }
 
-        Location location = locationRepository.findById(purchaseRequest.location())
-                .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
-
         Pantry pantry = pantryRepository.findById(purchaseRequest.pantryId())
                 .orElseThrow(() -> new PantryNotFoundException(purchaseRequest.pantryId()));
 
-        Purchase purchase = PurchaseMapper.toEntity(purchaseRequest, location, pantry);
-        Purchase savedPurchase = purchaseRepository.save(purchase);
+        if (purchaseRequest.location() != null) {
+            Location location = locationRepository.findById(purchaseRequest.location())
+                .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
 
-        return PurchaseMapper.toResponse(
+            Purchase purchase = PurchaseMapper.toEntity(purchaseRequest, location, pantry);
+            Purchase savedPurchase = purchaseRepository.save(purchase);
+
+            return PurchaseMapper.toResponse(
                 savedPurchase, savedPurchase.getLocation(), savedPurchase.getPantry());
+        } else {
+            Purchase purchase = PurchaseMapper.toEntity(purchaseRequest, null, pantry);
+            Purchase savedPurchase = purchaseRepository.save(purchase);
+
+            return PurchaseMapper.toResponse(
+                savedPurchase, savedPurchase.getLocation(), savedPurchase.getPantry());
+        }
     }
 
     //Editar compra
     public PurchaseResponse purchaseUpdate(String id, PurchaseRequest purchaseRequest) {
-      Purchase purchase = purchaseRepository.findById(id)
-              .orElseThrow(() -> new PurchaseNotFoundException(id));
+        Purchase purchase = purchaseRepository.findById(id)
+            .orElseThrow(() -> new PurchaseNotFoundException(id));
 
-      Location location = locationRepository.findById(purchaseRequest.location())
-              .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
+        Pantry pantry = pantryRepository.findById(purchaseRequest.pantryId())
+            .orElseThrow(() -> new PantryNotFoundException(purchaseRequest.pantryId()));
 
-      Pantry pantry = pantryRepository.findById(purchaseRequest.pantryId())
-              .orElseThrow(() -> new PantryNotFoundException(purchaseRequest.pantryId()));
+        if (purchaseRequest.location() != null) {
+            Location location = locationRepository.findById(purchaseRequest.location())
+                .orElseThrow(() -> new LocationNotFoundException(purchaseRequest.location()));
 
-      PurchaseMapper.updateEntity(purchase, purchaseRequest);
+            PurchaseMapper.updateEntity(purchase, purchaseRequest);
 
-      purchase.setLocation(location);
-      purchase.setPantry(pantry);
+            purchase.setLocation(location);
+            purchase.setPantry(pantry);
 
-      purchaseRepository.save(purchase);
+            purchaseRepository.save(purchase);
 
-      return PurchaseMapper.toResponse(purchase,location, pantry);
+            return PurchaseMapper.toResponse(purchase,location, pantry);
+        } else {
+            PurchaseMapper.updateEntity(purchase, purchaseRequest);
 
+            purchase.setLocation(null);
+            purchase.setPantry(pantry);
 
+            purchaseRepository.save(purchase);
+
+            return PurchaseMapper.toResponse(purchase, null, pantry);
+        }
     }
 
     //Deletar compra
