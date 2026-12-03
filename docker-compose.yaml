@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    container_name: faltaoque-app
+    ports:
+      - "9080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${APPLICATION_PROFILE:?Defina um valor para APPLICATION_PROFILE no .env}
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/${DB_NAME:?Defina um valor para DB_NAME no .env}"
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:?Defina um valor para DB_USERNAME no .env}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Defina um valor para DB_PASSWORD no .env}
+      SECURITY_TOKEN_SECRET_KEY: ${TOKEN_SECRET_KEY:?Defina um valor para TOKEN_SECRET_KEY no .env}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mysql:8.4
+    container_name: faltaoque-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina um valor para DB_ROOT_PASSWORD no .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+volumes:
+  db-data:
