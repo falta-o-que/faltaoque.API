@@ -1,5 +1,6 @@
 package com.tcc.faltaoque.entity;
 
+import com.tcc.faltaoque.enums.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,12 +31,17 @@ public class User {
     @Column(length = 64, nullable = false)
     private String password;
 
-    @Column(nullable = false)
-    private Byte avatar;
+    @ManyToOne
+    @JoinColumn(name = "avatar_id", nullable = false)
+    private Color avatar;
 
     @Column(nullable = false)
     @Builder.Default
-    private Byte role = 1;
+    private Role role = Role.ROLE_USER;
+
+    @Column(name="is_active")
+    @Builder.Default
+    private Boolean isActive = true;
 
     @ManyToMany
     @JoinTable(
