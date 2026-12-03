@@ -6,8 +6,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -22,15 +20,23 @@ public class PantryInvite {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
-    @Column(name = "share_invite", length = 255, nullable = false)
+    @Column(name = "share_invite")
     private String shareInvite;
 
     @JsonFormat(pattern = "dd/MM/yyyy")
     @Column(name = "created_at", nullable = false)
-    private LocalDate createdAt;
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
 
+    //o link expira 12 horas depois de criado
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm:ss")
     @Column(name = "expires_at", nullable = false)
-    private LocalDateTime expiresAt;
+    @Builder.Default
+    private LocalDateTime expiresAt = LocalDateTime.now().plusHours(12);
+
+    @Column(name = "is_active")
+    @Builder.Default
+    private boolean isActive = true;
+
 
 }
